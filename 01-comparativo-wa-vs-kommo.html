@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Comparativo: WA Multi Sender vs. Kommo — AGV BA24</title>
+  <style>
+    :root {
+      --green:  #25d366;
+      --green-dark: #128c7e;
+      --kommo:  #2a5fff;
+      --kommo-dark: #1a3fbf;
+      --bg:     #0f1117;
+      --card:   #1a1d27;
+      --border: #2a2d3e;
+      --text:   #e2e8f0;
+      --muted:  #8892a4;
+      --win:    #22c55e;
+      --tie:    #f59e0b;
+      --loss:   #ef4444;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 40px 20px;
+    }
+
+    .container { max-width: 1100px; margin: 0 auto; }
+
+    /* HEADER */
+    .header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .header .badge {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--green-dark), var(--kommo));
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+    }
+    .header h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--green), var(--kommo));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+    }
+    .header p {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 580px;
+      margin: 0 auto;
+    }
+
+    /* CONTEXT CARDS */
+    .context-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+    .context-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .context-card .label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .wa-label  { color: var(--green); }
+    .kommo-label { color: var(--kommo); }
+    .context-card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .context-card ul {
+      list-style: none;
+      font-size: 0.875rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .context-card ul li::before { content: "→ "; color: var(--text); }
+
+    /* SECTION TITLE */
+    .section-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin: 40px 0 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-title .num {
+      background: var(--border);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* COMPARISON TABLE */
+    .comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      margin-bottom: 8px;
+    }
+    .comp-table thead th {
+      background: var(--card);
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.5px;
+      border-bottom: 2px solid var(--border);
+    }
+    .comp-table thead th:nth-child(2) { color: var(--green); }
+    .comp-table thead th:nth-child(3) { color: var(--kommo); }
+    .comp-table tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+    .comp-table tbody tr:hover { background: rgba(255,255,255,0.03); }
+    .comp-table td {
+      padding: 10px 14px;
+      color: var(--muted);
+    }
+    .comp-table td:first-child { color: var(--text); font-weight: 500; }
+    .comp-table tr.verdict td {
+      background: rgba(255,255,255,0.04);
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.3px;
+    }
+    .comp-table tr.verdict td:first-child { color: var(--muted); font-style: italic; }
+
+    /* STATUS CHIPS */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 12px;
+    }
+    .chip-ok   { background: rgba(34,197,94,.15);  color: #4ade80; }
+    .chip-no   { background: rgba(239,68,68,.15);  color: #f87171; }
+    .chip-warn { background: rgba(245,158,11,.15); color: #fbbf24; }
+
+    .verdict-wa    { color: var(--green); }
+    .verdict-kommo { color: var(--kommo); }
+    .verdict-tie   { color: var(--tie); }
+
+    /* SCORECARD */
+    .scorecard {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin: 40px 0;
+    }
+    .scorecard h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: var(--text);
+    }
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .score-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .score-item .dim { font-size: 0.8rem; color: var(--muted); }
+    .score-item .winner { font-size: 0.9rem; font-weight: 700; }
+    .winner-wa    { color: var(--green); }
+    .winner-kommo { color: var(--kommo); }
+    .winner-tie   { color: var(--tie); }
+
+    /* DIAGNOSTICO */
+    .diag-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin: 24px 0;
+    }
+    .diag-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+    .diag-card h4 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .diag-card.wa h4   { color: var(--green); }
+    .diag-card.kommo h4 { color: var(--kommo); }
+    .diag-card ul {
+      list-style: none;
+      font-size: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .diag-card ul li {
+      color: var(--muted);
+      padding-left: 16px;
+      position: relative;
+    }
+    .diag-card ul li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      font-weight: 700;
+    }
+    .diag-card.wa ul li::before   { color: var(--green); }
+    .diag-card.kommo ul li::before { color: var(--kommo); }
+
+    /* FOOTER */
+    .footer {
+      margin-top: 56px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+    .footer strong { color: var(--text); }
+
+    @media (max-width: 768px) {
+      .context-grid, .diag-grid { grid-template-columns: 1fr; }
+      .header h1 { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="badge">Análise Estratégica AIOX</div>
+    <h1>WA Multi Sender vs. Kommo</h1>
+    <p>Comparativo completo das duas plataformas com API Oficial Meta para a operação B2C automotiva AGV BA24.</p>
+  </div>
+
+  <!-- CONTEXT -->
+  <div class="context-grid">
+    <div class="context-card">
+      <div class="label wa-label">Plataforma A</div>
+      <h3>WA Multi Sender</h3>
+      <ul>
+        <li>SaaS brasileiro de automação WhatsApp</li>
+        <li>React 18 + Vite + Tailwind CSS</li>
+        <li>CRM, campanhas, automação IA com tags</li>
+        <li>Agendamento nativo + multi-instância</li>
+        <li>API Oficial Meta (WhatsApp Cloud API)</li>
+      </ul>
+    </div>
+    <div class="context-card">
+      <div class="label kommo-label">Plataforma B</div>
+      <h3>Kommo — AGV BA24</h3>
+      <ul>
+        <li>amoCRM internacional (plano Advanced)</li>
+        <li>Conta: Universo AGV · ba24mkt.kommo.com</li>
+        <li>Setor: Automotivo · 2 usuários ativos</li>
+        <li>Canais: WA + FB + IG + TikTok + Email</li>
+        <li>API Oficial Meta + rastreamento UTM/Ads</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 1. WHATSAPP -->
+  <div class="section-title"><span class="num">1</span> Canal WhatsApp</div>
+  <table class="comp-table">
+    <thead>
+      <tr>
+        <th>Critério</th>
+        <th>WA Multi Sender</th>
+        <th>Kommo</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>API Oficial Meta</td><td><span class="chip chip-ok">✓ Sim</span></td><td><span class="chip chip-ok">✓ Sim</span></td></tr>
+      <tr><td>Multi-instância WhatsApp</td><td><span class="chip chip-ok">✓ Gestão nativa</span></td><td><span class="chip chip-warn">⚠ 1 número/conta</span></td></tr>
+      <tr><td>Janela 24h (controle nativo)</td><td><span class="chip chip-ok">✓ Sim</span></td><td><span class="chip chip-ok">✓ Sim</span></td></tr>
+      <tr><td>Templates aprovados Meta</td><td><span class="chip chip-ok">✓ Sim</span></td><td><span class="chip chip-ok">✓ Sim</span></td></tr>
+      <tr><td>Envio de áudio / mídia</td><td><span class="chip chip-ok">✓ Sim</span></td><td><span class="chip chip-ok">✓ Sim</span></td></tr>
+      <tr><td>TikTok / Instagram / Facebook</td><td><span class="chip chip-no">✗ Apenas WA</span></td><td><span class="chip chip-ok">✓ Todos ativos</span></td></tr>
+      <tr><td>Email integrado</td><td><span class="chip chip-no">✗ Não</span></td><td><span class="chip chip-ok">✓ Inbox completo</span></td></tr>
+      <tr class="verdict">
+        <td>Veredito</td>
+        <td class="verdict-wa">Especialista WhatsApp</td>
+        <td class="verdict-kommo">Omnichannel completo</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- 2. CRM -->
+  <div class="section-title"><span class="num">2</span> CRM &amp; Pipeline</div>
+  <table class="comp-table">
+    <thead>
+      <tr><th>Critério</th><th>WA Multi Sender</th><th>Kommo</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Funil Kanban</td><td><span class="chip chip-ok">✓ Sim</span></td><td><span class="chip chip-ok">✓ Avançado</span></td></tr>
+      <tr><td>Campos customizados</td><td><span class="chip chip-ok">✓ Sim</span></td><td><span class="chip chip-ok">✓ Placa, Data, etc.</span></td></tr>
+      <tr><td>Rastreamento UTM / Ads</td><td><span class="chip chip-no">✗ Não</span></td><td><span class="chip chip-ok">✓ FB + Google + TikTok</span></td></tr>
+      <tr><td>Catálogo de produtos/veículos</td><td><span class="chip chip-no">✗ Não</span></td><td><span class="chip chip-ok">✓ SKU, preço, imagem</span></td></tr>
+      <tr><td>Empresas separado de Contatos</td><td><span class="chip chip-no">✗ Não</span></td><td><span class="chip chip-ok">✓ Sim</span></td></tr>
+      <tr><td>Segmentos avançados</td><td><span class="chip chip-no">✗ Não</span></td><td><span class="chip chip-ok">✓ Sim</span></td></tr>
+      <tr class="verdict">
+        <td>Veredito</td>
+        <td class="verdict-wa">CRM básico funcional</td>
+        <td class="verdict-kommo">CRM robusto para automotivo</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- 3. DISPAROS -->
+  <div class="section-title"><span class="num">3</span> Disparos &amp; Campanhas</div>
+  <table class="comp-table">
+    <thead>
+      <tr><th>Critério</th><th>WA Multi Sender</th><th>Kommo</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Disparo em massa</td><td><span class="chip chip-ok">✓ Sim</span></td><td><span class="chip chip-ok">✓ Broadcasting</span></td></tr>
+      <tr><td>Variáveis dinâmicas</td><td><span class="chip chip-ok">✓ Sim</span></td><td><span class="chip chip-ok">✓ Sim</span></td></tr>
+      <tr><td>Agendamento de disparo</td><td><span class="chip chip-ok">✓ Sim</span></td><td><span class="chip chip-ok">✓ Sim</span></td></tr>
+      <tr><td>Importação XLSX / CSV</td><td><span class="chip chip-ok">✓ Sim</span></td><td><span class="chip chip-ok">✓ Sim</span></td></tr>
+      <tr><td>Segmentação por tags</td><td><span class="chip chip-ok">✓ Sim</span></td><td><span class="chip chip-ok">✓ Segmentos</span></td></tr>
+      <tr><td>Relatório de campanha</td><td><span class="chip chip-ok">✓ Sim</span></td><td><span class="chip chip-ok">✓ Stats WA Business</span></td></tr>
+      <tr class="verdict">
+        <td>Veredito</td>
+        <td class="verdict-tie">Equivalente</td>
+        <td class="verdict-tie">Equivalente</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- 4. AUTOMAÇÃO IA -->
+  <div class="section-title"><span class="num">4</span> Automação &amp; IA — o diferencial real</div>
+  <table class="comp-table">
+    <thead>
+      <tr><th>Critério</th><th>WA Multi Sender</th><th>Kommo</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Bot de atendimento</td><td><span class="chip chip-ok">✓ Prompts pré-config</span></td><td><span class="chip chip-ok">✓ Salesbot + Bots</span></td></tr>
+      <tr><td>IA generativa</td><td><span class="chip chip-ok">✓ Tags estruturadas</span></td><td><span class="chip chip-ok">✓ Agente + Rewriter</span></td></tr>
+      <tr><td>Tags estruturadas para IA</td><td><span class="chip chip-ok">✓ [PAUSA] [FUNIL_FASE] [AG_INT_BOOK]</span></td><td><span class="chip chip-no">✗ Sem tags; usa flows</span></td></tr>
+      <tr><td>Move lead de fase via IA</td><td><span class="chip chip-ok">✓ Tag automática</span></td><td><span class="chip chip-ok">✓ Regras de automação</span></td></tr>
+      <tr><td>Agendamento via bot</td><td><span class="chip chip-ok">✓ [AG_INT_BOOK] nativo</span></td><td><span class="chip chip-warn">⚠ Tasks, sem calendário</span></td></tr>
+      <tr><td>AI Lead Summaries</td><td><span class="chip chip-no">✗ Não</span></td><td><span class="chip chip-ok">✓ Ativo</span></td></tr>
+      <tr><td>AI Field Suggestions</td><td><span class="chip chip-no">✗ Não</span></td><td><span class="chip chip-ok">✓ Ativo</span></td></tr>
+      <tr><td>AI Suggested Replies</td><td><span class="chip chip-no">✗ Não</span></td><td><span class="chip chip-ok">✓ Ativo</span></td></tr>
+      <tr class="verdict">
+        <td>Veredito</td>
+        <td class="verdict-wa">IA operacional e ágil</td>
+        <td class="verdict-kommo">IA contextual e inteligente</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- 5. ATENDIMENTO -->
+  <div class="section-title"><span class="num">5</span> Atendimento (Chat / Inbox)</div>
+  <table class="comp-table">
+    <thead>
+      <tr><th>Critério</th><th>WA Multi Sender</th><th>Kommo</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Inbox centralizado</td><td><span class="chip chip-ok">✓ Sim</span></td><td><span class="chip chip-ok">✓ Global Inbox</span></td></tr>
+      <tr><td>Atribuição setor / atendente</td><td><span class="chip chip-ok">✓ Sim</span></td><td><span class="chip chip-ok">✓ Sim</span></td></tr>
+      <tr><td>Histórico vinculado ao lead</td><td><span class="chip chip-ok">✓ Sim</span></td><td><span class="chip chip-ok">✓ Sim</span></td></tr>
+      <tr><td>Chats internos de equipe</td><td><span class="chip chip-no">✗ Não</span></td><td><span class="chip chip-ok">✓ /teams/</span></td></tr>
+      <tr><td>Transferência entre atendentes</td><td><span class="chip chip-ok">✓ Sim</span></td><td><span class="chip chip-ok">✓ Sim</span></td></tr>
+      <tr class="verdict">
+        <td>Veredito</td>
+        <td class="verdict-wa">Suficiente para 1 operador</td>
+        <td class="verdict-kommo">Superior para times</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- 6. RELATÓRIOS -->
+  <div class="section-title"><span class="num">6</span> Relatórios &amp; Analytics</div>
+  <table class="comp-table">
+    <thead>
+      <tr><th>Critério</th><th>WA Multi Sender</th><th>Kommo</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Funil financeiro</td><td><span class="chip chip-ok">✓ Sim</span></td><td><span class="chip chip-ok">✓ ROI + Ganhos/Perdas</span></td></tr>
+      <tr><td>Métricas de campanha</td><td><span class="chip chip-ok">✓ Sim</span></td><td><span class="chip chip-ok">✓ Sim</span></td></tr>
+      <tr><td>Relatório de atividades</td><td><span class="chip chip-no">✗ Não</span></td><td><span class="chip chip-ok">✓ Sim</span></td></tr>
+      <tr><td>Relatório de chamadas</td><td><span class="chip chip-no">✗ Não</span></td><td><span class="chip chip-ok">✓ Sim</span></td></tr>
+      <tr><td>ROI por fonte de tráfego</td><td><span class="chip chip-no">✗ Não</span></td><td><span class="chip chip-ok">✓ UTM → funil → venda</span></td></tr>
+      <tr><td>Performance WA (Meta)</td><td><span class="chip chip-ok">✓ Sim</span></td><td><span class="chip chip-ok">✓ Stats WA Cloud API</span></td></tr>
+      <tr class="verdict">
+        <td>Veredito</td>
+        <td class="verdict-wa">Analytics básico</td>
+        <td class="verdict-kommo">Superior — vital para automotivo</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- 7. INTEGRAÇÕES -->
+  <div class="section-title"><span class="num">7</span> Integrações &amp; Extensibilidade</div>
+  <table class="comp-table">
+    <thead>
+      <tr><th>Critério</th><th>WA Multi Sender</th><th>Kommo</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Webhook</td><td><span class="chip chip-ok">✓ Sim</span></td><td><span class="chip chip-ok">✓ Sim</span></td></tr>
+      <tr><td>API pública</td><td><span class="chip chip-warn">⚠ Limitada</span></td><td><span class="chip chip-ok">✓ REST robusta</span></td></tr>
+      <tr><td>Marketplace de apps</td><td><span class="chip chip-no">✗ Não</span></td><td><span class="chip chip-ok">✓ Ecossistema parceiros</span></td></tr>
+      <tr><td>Conectores de anúncios (FB/Google/TikTok)</td><td><span class="chip chip-no">✗ Não</span></td><td><span class="chip chip-ok">✓ Todos nativos</span></td></tr>
+      <tr class="verdict">
+        <td>Veredito</td>
+        <td class="verdict-wa">Ecossistema fechado</td>
+        <td class="verdict-kommo">Aberto e extensível</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- SCORECARD -->
+  <div class="scorecard">
+    <h2>Placar Final — 7 Dimensões</h2>
+    <div class="score-grid">
+      <div class="score-item">
+        <span class="dim">WhatsApp puro (multi-instância)</span>
+        <span class="winner winner-wa">WA Multi Sender</span>
+      </div>
+      <div class="score-item">
+        <span class="dim">CRM para automotivo</span>
+        <span class="winner winner-kommo">Kommo</span>
+      </div>
+      <div class="score-item">
+        <span class="dim">Campanhas &amp; Disparos</span>
+        <span class="winner winner-tie">Empate</span>
+      </div>
+      <div class="score-item">
+        <span class="dim">Automação ágil com tags IA</span>
+        <span class="winner winner-wa">WA Multi Sender</span>
+      </div>
+      <div class="score-item">
+        <span class="dim">IA contextual e inteligente</span>
+        <span class="winner winner-kommo">Kommo</span>
+      </div>
+      <div class="score-item">
+        <span class="dim">Analytics e ROI</span>
+        <span class="winner winner-kommo">Kommo</span>
+      </div>
+      <div class="score-item">
+        <span class="dim">Integrações e Ads tracking</span>
+        <span class="winner winner-kommo">Kommo</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIAGNÓSTICO -->
+  <div class="section-title" style="margin-top:0">Diagnóstico Estratégico</div>
+  <div class="diag-grid">
+    <div class="diag-card wa">
+      <h4>WA Multi Sender — Vantagens</h4>
+      <ul>
+        <li>Agilidade operacional — tags de IA simples e diretas</li>
+        <li>Multi-instância WhatsApp (escala atendimento)</li>
+        <li>Agendamento nativo completo</li>
+        <li>Produto 100% focado em WhatsApp</li>
+        <li>Custo provavelmente menor que Kommo</li>
+        <li>Prompts pré-configurados prontos para uso</li>
+      </ul>
+    </div>
+    <div class="diag-card kommo">
+      <h4>Kommo — Vantagens</h4>
+      <ul>
+        <li>CRM robusto com campo "Placa" — perfeito para automotivo</li>
+        <li>ROI por fonte de tráfego (FB/Google/TikTok → funil → venda)</li>
+        <li>Omnichannel real: WA + FB + IG + TikTok + Email</li>
+        <li>AI Lead Summaries, Field Suggestions e Suggested Replies</li>
+        <li>Rastreamento UTM automático em todos os leads</li>
+        <li>Relatórios de gestão completos para tomada de decisão</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <p>Gerado por <strong>AIOX Methodology</strong> · WA Multi Sender x Kommo Strategy · AGV BA24</p>
+    <p style="margin-top:4px">Documento: <strong>01-comparativo-wa-vs-kommo.html</strong></p>
+  </div>
+
+</div>
+</body>
+</html>
