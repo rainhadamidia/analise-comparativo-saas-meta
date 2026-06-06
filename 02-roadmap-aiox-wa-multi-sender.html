@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roadmap AIOX — WA Multi Sender</title>
+  <style>
+    :root {
+      --green:      #25d366;
+      --green-dark: #128c7e;
+      --purple:     #8b5cf6;
+      --blue:       #3b82f6;
+      --orange:     #f97316;
+      --pink:       #ec4899;
+      --teal:       #14b8a6;
+      --bg:         #0f1117;
+      --card:       #1a1d27;
+      --card2:      #1e2130;
+      --border:     #2a2d3e;
+      --text:       #e2e8f0;
+      --muted:      #8892a4;
+      --radius:     10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 40px 20px;
+    }
+
+    .container { max-width: 1100px; margin: 0 auto; }
+
+    /* HEADER */
+    .header { text-align: center; margin-bottom: 52px; }
+    .header .badge {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--green-dark), var(--purple));
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+    }
+    .header h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--green), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+    }
+    .header p { color: var(--muted); font-size: 1rem; max-width: 620px; margin: 0 auto; }
+
+    /* GAP BANNER */
+    .gap-banner {
+      background: linear-gradient(135deg, rgba(139,92,246,.12), rgba(37,211,102,.08));
+      border: 1px solid rgba(139,92,246,.3);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      margin-bottom: 44px;
+    }
+    .gap-banner h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--purple);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-size: 0.8rem;
+    }
+    .gap-banner p { color: var(--muted); font-size: 0.9rem; line-height: 1.7; }
+    .gap-banner strong { color: var(--text); }
+
+    /* EPIC CARD */
+    .epic {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 32px;
+      overflow: hidden;
+    }
+    .epic-header {
+      padding: 20px 24px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .epic-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+    .epic-meta { flex: 1; }
+    .epic-num {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .epic-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 6px; }
+    .epic-desc  { font-size: 0.875rem; color: var(--muted); }
+
+    .epic-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* STORIES GRID */
+    .stories {
+      padding: 20px 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .story {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .story-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .story-id {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .story-priority {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 10px;
+    }
+    .p-high   { background: rgba(239,68,68,.15);  color: #f87171; }
+    .p-medium { background: rgba(245,158,11,.15); color: #fbbf24; }
+    .p-low    { background: rgba(34,197,94,.15);  color: #4ade80; }
+
+    .story h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 6px; }
+    .story p  { font-size: 0.8rem; color: var(--muted); margin-bottom: 10px; }
+
+    .story ul {
+      list-style: none;
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .story ul li::before { content: "→ "; }
+
+    /* TAG PILL */
+    .tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 8px;
+      background: rgba(255,255,255,.07);
+      color: var(--muted);
+      margin: 2px 2px 0 0;
+    }
+
+    /* EPIC COLORS */
+    .e1 { --ec: var(--purple); }
+    .e2 { --ec: var(--blue); }
+    .e3 { --ec: var(--orange); }
+    .e4 { --ec: var(--teal); }
+    .e5 { --ec: var(--pink); }
+
+    .epic-num    { color: var(--ec); }
+    .epic-title  { color: var(--text); }
+    .epic-icon   { background: color-mix(in srgb, var(--ec) 15%, transparent); color: var(--ec); }
+    .epic-badge  { background: color-mix(in srgb, var(--ec) 15%, transparent); color: var(--ec); }
+    .story-id    { color: color-mix(in srgb, var(--ec) 60%, var(--muted)); }
+
+    /* AIOX SQUAD SECTION */
+    .squad-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin: 40px 0;
+    }
+    .squad-section h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .squad-section h2 .icon {
+      width: 36px; height: 36px;
+      background: rgba(139,92,246,.15);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+    }
+    .squad-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    .squad-agent {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .squad-agent .agent-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--purple);
+    }
+    .squad-agent .agent-role {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* TIMELINE */
+    .timeline {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin: 40px 0;
+    }
+    .timeline h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 24px;
+    }
+    .tl-row {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tl-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .tl-phase {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      padding-top: 2px;
+    }
+    .tl-items { display: flex; flex-direction: column; gap: 6px; }
+    .tl-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+    .tl-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* IMPACT TABLE */
+    .impact-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      margin: 24px 0;
+    }
+    .impact-table thead th {
+      background: var(--card);
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.5px;
+      border-bottom: 2px solid var(--border);
+      color: var(--muted);
+    }
+    .impact-table tbody tr { border-bottom: 1px solid var(--border); }
+    .impact-table tbody tr:hover { background: rgba(255,255,255,.02); }
+    .impact-table td { padding: 10px 14px; color: var(--muted); }
+    .impact-table td:first-child { color: var(--text); font-weight: 500; }
+
+    .bar {
+      height: 6px;
+      border-radius: 3px;
+      background: var(--border);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .bar-fill { height: 100%; border-radius: 3px; }
+
+    /* FOOTER */
+    .footer {
+      margin-top: 56px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+    .footer strong { color: var(--text); }
+
+    @media (max-width: 768px) {
+      .stories { grid-template-columns: 1fr; }
+      .squad-grid { grid-template-columns: 1fr 1fr; }
+      .tl-row { grid-template-columns: 90px 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="badge">AIOX Methodology · Roadmap v1.0</div>
+    <h1>Roadmap AIOX — WA Multi Sender</h1>
+    <p>Plano de melhoria estratégica da plataforma usando IA avançada, squads especializados e arquitetura de automação inteligente.</p>
+  </div>
+
+  <!-- GAP BANNER -->
+  <div class="gap-banner">
+    <h3>Diagnóstico de Gaps Críticos</h3>
+    <p>
+      O WA Multi Sender domina a <strong>operação WhatsApp com tags de IA ágeis</strong>, mas carece de <strong>inteligência contextual profunda</strong>.
+      O Kommo tem AI Lead Summaries, AI Field Suggestions e AI Suggested Replies — recursos que transformam dados brutos em decisões.
+      A estratégia AIOX preenche exatamente esses gaps, sem perder a agilidade que é o DNA da plataforma.
+      O resultado: <strong>WA Multi Sender com o poder de IA do Kommo e a velocidade operacional que já tem hoje.</strong>
+    </p>
+  </div>
+
+  <!-- EPIC 1 -->
+  <div class="epic e1">
+    <div class="epic-header">
+      <div class="epic-icon">🧠</div>
+      <div class="epic-meta">
+        <div class="epic-num">Epic 1</div>
+        <div class="epic-title">IA Contextual Inteligente</div>
+        <div class="epic-desc">Adicionar camada de IA generativa que entende o contexto das conversas e age proativamente — preenchendo campos, resumindo leads e sugerindo respostas.</div>
+      </div>
+      <div class="epic-badge">Alta Prioridade</div>
+    </div>
+    <div class="stories">
+
+      <div class="story">
+        <div class="story-header">
+          <span class="story-id">1.1</span>
+          <span class="story-priority p-high">Alta</span>
+        </div>
+        <h4>AI Lead Summaries</h4>
+        <p>Agente que lê o histórico completo da conversa e gera um resumo estruturado do lead em tempo real.</p>
+        <ul>
+          <li>Resume conversa em 3 linhas objetivas</li>
+          <li>Identifica: interesse, objeções, próxima ação</li>
+          <li>Atualiza automaticamente a cada nova mensagem</li>
+          <li>Exibe no card do contato no CRM</li>
+        </ul>
+        <br>
+        <span class="tag">Claude Haiku</span>
+        <span class="tag">Webhook</span>
+        <span class="tag">CRM Update</span>
+      </div>
+
+      <div class="story">
+        <div class="story-header">
+          <span class="story-id">1.2</span>
+          <span class="story-priority p-high">Alta</span>
+        </div>
+        <h4>AI Field Suggestions</h4>
+        <p>Agente que extrai dados da conversa e sugere o preenchimento automático dos campos customizados do contato.</p>
+        <ul>
+          <li>Detecta: nome, interesse, placa, veículo mencionado</li>
+          <li>Sugere campos com botão "Confirmar" 1-clique</li>
+          <li>Reduz erro manual e acelera cadastro</li>
+          <li>Treinado no vocabulário automotivo</li>
+        </ul>
+        <br>
+        <span class="tag">Claude Haiku</span>
+        <span class="tag">NLP</span>
+        <span class="tag">Auto-fill</span>
+      </div>
+
+      <div class="story">
+        <div class="story-header">
+          <span class="story-id">1.3</span>
+          <span class="story-priority p-high">Alta</span>
+        </div>
+        <h4>AI Suggested Replies</h4>
+        <p>Painel com 3 sugestões de resposta geradas por IA baseadas no contexto da última mensagem recebida.</p>
+        <ul>
+          <li>3 opções: direta / empática / com oferta</li>
+          <li>1-clique para enviar ou editar antes de enviar</li>
+          <li>Aprende com respostas aprovadas pelo operador</li>
+          <li>Tom configurável por setor/atendente</li>
+        </ul>
+        <br>
+        <span class="tag">Claude Sonnet</span>
+        <span class="tag">Chat UI</span>
+        <span class="tag">Fine-tune</span>
+      </div>
+
+      <div class="story">
+        <div class="story-header">
+          <span class="story-id">1.4</span>
+          <span class="story-priority p-medium">Média</span>
+        </div>
+        <h4>AI Sentiment Detection</h4>
+        <p>Monitor de sentimento em tempo real que classifica o estado emocional do lead na conversa.</p>
+        <ul>
+          <li>Score: positivo / neutro / negativo / urgente</li>
+          <li>Alerta visual quando lead demonstra frustração</li>
+          <li>Tag automática [ALERTA_SENTIMENTO] no CRM</li>
+          <li>Relatório semanal de satisfação por atendente</li>
+        </ul>
+        <br>
+        <span class="tag">Claude Haiku</span>
+        <span class="tag">Real-time</span>
+        <span class="tag">Dashboard</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- EPIC 2 -->
+  <div class="epic e2">
+    <div class="epic-header">
+      <div class="epic-icon">🎯</div>
+      <div class="epic-meta">
+        <div class="epic-num">Epic 2</div>
+        <div class="epic-title">Qualificação e Score Inteligente de Leads</div>
+        <div class="epic-desc">Sistema de pontuação dinâmica que classifica leads por temperatura, intenção e potencial de conversão usando os dados da conversa.</div>
+      </div>
+      <div class="epic-badge">Alta Prioridade</div>
+    </div>
+    <div class="stories">
+
+      <div class="story">
+        <div class="story-header">
+          <span class="story-id">2.1</span>
+          <span class="story-priority p-high">Alta</span>
+        </div>
+        <h4>Lead Scoring Dinâmico</h4>
+        <p>Score de 0–100 calculado por IA baseado em engajamento, respostas e sinalização de compra.</p>
+        <ul>
+          <li>Score atualiza a cada interação</li>
+          <li>Critérios: frequência, palavras-chave, perguntas sobre preço</li>
+          <li>Integra com tag [LEAD_QUENTE] / [LEAD_FRIO]</li>
+          <li>Ordena fila de atendimento por score</li>
+        </ul>
+        <br>
+        <span class="tag">ML Score</span>
+        <span class="tag">Tag System</span>
+        <span class="tag">Ranking</span>
+      </div>
+
+      <div class="story">
+        <div class="story-header">
+          <span class="story-id">2.2</span>
+          <span class="story-priority p-high">Alta</span>
+        </div>
+        <h4>Detecção de Intenção</h4>
+        <p>Classificador que identifica em tempo real qual é a intenção do lead na mensagem.</p>
+        <ul>
+          <li>Categorias: Comprar / Pesquisar / Suporte / Cancelar</li>
+          <li>Direciona para atendente correto automaticamente</li>
+          <li>Ativa automação específica por intenção</li>
+          <li>Relatório de intenções por período</li>
+        </ul>
+        <br>
+        <span class="tag">Classificador IA</span>
+        <span class="tag">Roteamento</span>
+        <span class="tag">Automation</span>
+      </div>
+
+      <div class="story">
+        <div class="story-header">
+          <span class="story-id">2.3</span>
+          <span class="story-priority p-medium">Média</span>
+        </div>
+        <h4>Red Flag Detector</h4>
+        <p>Agente que detecta sinais de risco no perfil ou comportamento do lead antes de avançar no funil.</p>
+        <ul>
+          <li>Detecta: respostas genéricas, spam, desinteresse</li>
+          <li>Flag automático com motivo descrito</li>
+          <li>Previne desperdício de follow-up em leads frios</li>
+          <li>Dashboard de flags por semana</li>
+        </ul>
+        <br>
+        <span class="tag">Risk Score</span>
+        <span class="tag">Flag System</span>
+        <span class="tag">Filter</span>
+      </div>
+
+      <div class="story">
+        <div class="story-header">
+          <span class="story-id">2.4</span>
+          <span class="story-priority p-medium">Média</span>
+        </div>
+        <h4>Perfil Enriquecido do Lead</h4>
+        <p>Agente que constrói um perfil comportamental do lead com base no histórico de interações.</p>
+        <ul>
+          <li>Identifica: faixa horária ativa, canal preferido</li>
+          <li>Sugere melhor horário para follow-up</li>
+          <li>Registra preferências de produto mencionadas</li>
+          <li>Cria "cartão de perfil" no CRM</li>
+        </ul>
+        <br>
+        <span class="tag">Profile AI</span>
+        <span class="tag">Enrichment</span>
+        <span class="tag">CRM</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- EPIC 3 -->
+  <div class="epic e3">
+    <div class="epic-header">
+      <div class="epic-icon">⚡</div>
+      <div class="epic-meta">
+        <div class="epic-num">Epic 3</div>
+        <div class="epic-title">Automação de Nurturing e Follow-up Inteligente</div>
+        <div class="epic-desc">Substituir follow-ups manuais por jornadas automatizadas inteligentes que se adaptam ao comportamento do lead.</div>
+      </div>
+      <div class="epic-badge">Alta Prioridade</div>
+    </div>
+    <div class="stories">
+
+      <div class="story">
+        <div class="story-header">
+          <span class="story-id">3.1</span>
+          <span class="story-priority p-high">Alta</span>
+        </div>
+        <h4>Nurturing Adaptativo por Fase</h4>
+        <p>Jornada de mensagens que muda de conteúdo e cadência conforme o estágio do lead no funil.</p>
+        <ul>
+          <li>Sequência diferente por fase: topo / meio / fundo</li>
+          <li>Pausa automática ao receber resposta ([PAUSA])</li>
+          <li>Retoma após X dias sem interação</li>
+          <li>Personalização com dados do CRM do lead</li>
+        </ul>
+        <br>
+        <span class="tag">Sequência</span>
+        <span class="tag">Adaptive</span>
+        <span class="tag">Tag PAUSA</span>
+      </div>
+
+      <div class="story">
+        <div class="story-header">
+          <span class="story-id">3.2</span>
+          <span class="story-priority p-high">Alta</span>
+        </div>
+        <h4>Follow-up Inteligente com IA</h4>
+        <p>Agente que decide o momento certo e o conteúdo ideal para reengajar leads que pararam de responder.</p>
+        <ul>
+          <li>Analisa padrão de resposta histórico do lead</li>
+          <li>Gera mensagem personalizada (não template genérico)</li>
+          <li>Testa 2 abordagens e aprende qual converte mais</li>
+          <li>Limita tentativas para evitar bloqueio</li>
+        </ul>
+        <br>
+        <span class="tag">Claude Sonnet</span>
+        <span class="tag">A/B Test</span>
+        <span class="tag">Re-engage</span>
+      </div>
+
+      <div class="story">
+        <div class="story-header">
+          <span class="story-id">3.3</span>
+          <span class="story-priority p-medium">Média</span>
+        </div>
+        <h4>Agendamento Proativo via IA</h4>
+        <p>Bot que propõe horários de reunião/consulta baseado na disponibilidade e no histórico de resposta do lead.</p>
+        <ul>
+          <li>Detecta intenção de agendar na conversa</li>
+          <li>Oferece 3 opções de horário automaticamente</li>
+          <li>Confirma, cancela e reagenda via WhatsApp</li>
+          <li>Integra com [AG_INT_BOOK] já existente</li>
+        </ul>
+        <br>
+        <span class="tag">AG_INT_BOOK</span>
+        <span class="tag">Calendar API</span>
+        <span class="tag">Bot</span>
+      </div>
+
+      <div class="story">
+        <div class="story-header">
+          <span class="story-id">3.4</span>
+          <span class="story-priority p-low">Baixa</span>
+        </div>
+        <h4>Recuperação de Carrinho / Oferta</h4>
+        <p>Sequência automática para leads que demonstraram interesse em produto específico mas não fecharam.</p>
+        <ul>
+          <li>Trigger: lead visualizou produto / pediu preço</li>
+          <li>Sequência de 3 mensagens em 7 dias</li>
+          <li>Inclui prova social e urgência na última</li>
+          <li>Para ao receber qualquer resposta positiva</li>
+        </ul>
+        <br>
+        <span class="tag">Trigger</span>
+        <span class="tag">Sequência 3x</span>
+        <span class="tag">Produto</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- EPIC 4 -->
+  <div class="epic e4">
+    <div class="epic-header">
+      <div class="epic-icon">📊</div>
+      <div class="epic-meta">
+        <div class="epic-num">Epic 4</div>
+        <div class="epic-title">Analytics Avançado e ROI por Fonte</div>
+        <div class="epic-desc">Fechar o loop entre tráfego pago e conversão no WhatsApp — o maior gap atual em relação ao Kommo.</div>
+      </div>
+      <div class="epic-badge">Média Prioridade</div>
+    </div>
+    <div class="stories">
+
+      <div class="story">
+        <div class="story-header">
+          <span class="story-id">4.1</span>
+          <span class="story-priority p-high">Alta</span>
+        </div>
+        <h4>UTM Tracking nos Leads</h4>
+        <p>Captura automática dos parâmetros UTM do anúncio que gerou o lead e vincula ao contato no CRM.</p>
+        <ul>
+          <li>Captura: utm_source, utm_medium, utm_campaign</li>
+          <li>Vincula ao contato no momento da entrada</li>
+          <li>Campo "Origem" preenchido automaticamente</li>
+          <li>Compatível com FB Ads, Google, TikTok</li>
+        </ul>
+        <br>
+        <span class="tag">UTM</span>
+        <span class="tag">fbclid</span>
+        <span class="tag">gclid</span>
+        <span class="tag">Webhook</span>
+      </div>
+
+      <div class="story">
+        <div class="story-header">
+          <span class="story-id">4.2</span>
+          <span class="story-priority p-high">Alta</span>
+        </div>
+        <h4>Dashboard ROI por Fonte de Tráfego</h4>
+        <p>Painel que mostra qual anúncio / rede / campanha gerou mais leads qualificados e conversões reais.</p>
+        <ul>
+          <li>Métricas: leads → qualificados → agendados → fechados</li>
+          <li>Comparativo por fonte (FB vs Google vs TikTok)</li>
+          <li>Custo por lead e custo por venda estimado</li>
+          <li>Exportação em XLSX via SheetJS existente</li>
+        </ul>
+        <br>
+        <span class="tag">Dashboard</span>
+        <span class="tag">Funil</span>
+        <span class="tag">SheetJS</span>
+      </div>
+
+      <div class="story">
+        <div class="story-header">
+          <span class="story-id">4.3</span>
+          <span class="story-priority p-medium">Média</span>
+        </div>
+        <h4>Relatório de Performance de Atendentes</h4>
+        <p>Métricas individuais por atendente: tempo de resposta, taxa de conversão, satisfação do lead.</p>
+        <ul>
+          <li>TMA (tempo médio de atendimento) por atendente</li>
+          <li>Leads atendidos vs. convertidos por período</li>
+          <li>Score médio de sentimento nas conversas</li>
+          <li>Ranking semanal para gamificação</li>
+        </ul>
+        <br>
+        <span class="tag">KPIs</span>
+        <span class="tag">Ranking</span>
+        <span class="tag">Relatório</span>
+      </div>
+
+      <div class="story">
+        <div class="story-header">
+          <span class="story-id">4.4</span>
+          <span class="story-priority p-low">Baixa</span>
+        </div>
+        <h4>Relatório de Objetivos e Metas</h4>
+        <p>Painel de metas por período com indicadores de progresso para cada atendente e para o negócio.</p>
+        <ul>
+          <li>Define metas de: leads, agendamentos, vendas</li>
+          <li>Barra de progresso visual em tempo real</li>
+          <li>Alerta quando meta diária está abaixo do esperado</li>
+          <li>Relatório mensal automatizado por WhatsApp</li>
+        </ul>
+        <br>
+        <span class="tag">Metas</span>
+        <span class="tag">Progress</span>
+        <span class="tag">Alerta</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- EPIC 5 -->
+  <div class="epic e5">
+    <div class="epic-header">
+      <div class="epic-icon">🔗</div>
+      <div class="epic-meta">
+        <div class="epic-num">Epic 5</div>
+        <div class="epic-title">Integrações &amp; Extensibilidade</div>
+        <div class="epic-desc">Abrir a plataforma para o ecossistema — conectar com fontes de leads, ERPs e ferramentas externas sem depender de terceiros.</div>
+      </div>
+      <div class="epic-badge">Baixa Prioridade</div>
+    </div>
+    <div class="stories">
+
+      <div class="story">
+        <div class="story-header">
+          <span class="story-id">5.1</span>
+          <span class="story-priority p-medium">Média</span>
+        </div>
+        <h4>API REST Pública Documentada</h4>
+        <p>Abrir endpoints REST para que parceiros e clientes integrem a WA com seus próprios sistemas.</p>
+        <ul>
+          <li>Endpoints: leads, contatos, campanhas, mensagens</li>
+          <li>Autenticação via API Key por conta</li>
+          <li>Documentação Swagger/OpenAPI interativa</li>
+          <li>Rate limiting e logs de uso</li>
+        </ul>
+        <br>
+        <span class="tag">REST API</span>
+        <span class="tag">OpenAPI</span>
+        <span class="tag">SDK</span>
+      </div>
+
+      <div class="story">
+        <div class="story-header">
+          <span class="story-id">5.2</span>
+          <span class="story-priority p-medium">Média</span>
+        </div>
+        <h4>Webhook Bidirecional Inteligente</h4>
+        <p>Sistema de webhooks de saída que notifica sistemas externos sobre eventos relevantes em tempo real.</p>
+        <ul>
+          <li>Eventos: nova mensagem, lead criado, fase alterada</li>
+          <li>Payload estruturado em JSON com todos os campos</li>
+          <li>Retry automático em caso de falha</li>
+          <li>Log de entrega com status por evento</li>
+        </ul>
+        <br>
+        <span class="tag">Webhooks</span>
+        <span class="tag">Events</span>
+        <span class="tag">Retry</span>
+      </div>
+
+      <div class="story">
+        <div class="story-header">
+          <span class="story-id">5.3</span>
+          <span class="story-priority p-low">Baixa</span>
+        </div>
+        <h4>Conector nativo Facebook Leads Ads</h4>
+        <p>Integração direta com Facebook Lead Ads para importar leads automaticamente ao CRM sem formulários externos.</p>
+        <ul>
+          <li>Lead de anúncio → contato na WA em segundos</li>
+          <li>Dispara mensagem de boas-vindas automática</li>
+          <li>Mapeia campos do formulário para CRM</li>
+          <li>UTM preservado na integração</li>
+        </ul>
+        <br>
+        <span class="tag">FB Lead Ads</span>
+        <span class="tag">Auto-import</span>
+        <span class="tag">Meta API</span>
+      </div>
+
+      <div class="story">
+        <div class="story-header">
+          <span class="story-id">5.4</span>
+          <span class="story-priority p-low">Baixa</span>
+        </div>
+        <h4>Integração com Kommo via Webhook</h4>
+        <p>Bridge bidirecional entre WA Multi Sender e Kommo para quem usa os dois sistemas em paralelo.</p>
+        <ul>
+          <li>Lead criado no WA → sincroniza no Kommo</li>
+          <li>Fase alterada no Kommo → reflete na WA</li>
+          <li>Evita duplicação de contatos entre sistemas</li>
+          <li>Configuração sem código (low-code UI)</li>
+        </ul>
+        <br>
+        <span class="tag">Kommo API</span>
+        <span class="tag">Sync</span>
+        <span class="tag">Bridge</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SQUAD AIOX -->
+  <div class="squad-section">
+    <h2><span class="icon">🤖</span> Squad AIOX Recomendado para WA Multi Sender</h2>
+    <div class="squad-grid">
+      <div class="squad-agent">
+        <div class="agent-name">PM — Product Manager</div>
+        <div class="agent-role">Prioriza backlog, define ACs e alinha visão do produto com necessidades do mercado WA.</div>
+      </div>
+      <div class="squad-agent">
+        <div class="agent-name">Architect</div>
+        <div class="agent-role">Desenha a arquitetura da camada de IA (Claude API), webhooks e integrações externas.</div>
+      </div>
+      <div class="squad-agent">
+        <div class="agent-name">Dev Fullstack</div>
+        <div class="agent-role">Implementa as stories em React + Vite (frontend) e API routes (backend) da plataforma.</div>
+      </div>
+      <div class="squad-agent">
+        <div class="agent-name">AI Engineer</div>
+        <div class="agent-role">Constrói os prompts, pipelines de IA (Haiku/Sonnet) e o sistema de tags estruturadas.</div>
+      </div>
+      <div class="squad-agent">
+        <div class="agent-name">QA Analyst</div>
+        <div class="agent-role">Testa fluxos de automação, valida outputs da IA e garante estabilidade dos disparos em massa.</div>
+      </div>
+      <div class="squad-agent">
+        <div class="agent-name">Data Analyst</div>
+        <div class="agent-role">Monta dashboards de ROI, define KPIs e valida rastreamento UTM → funil → conversão.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIMELINE -->
+  <div class="timeline">
+    <h2>Linha do Tempo de Implementação</h2>
+    <div class="tl-row">
+      <div class="tl-phase">Fase 1<br><small style="color:var(--muted)">Semanas 1–4</small></div>
+      <div class="tl-items">
+        <div class="tl-item"><div class="tl-dot" style="background:var(--purple)"></div><span>1.1 AI Lead Summaries</span></div>
+        <div class="tl-item"><div class="tl-dot" style="background:var(--purple)"></div><span>1.2 AI Field Suggestions</span></div>
+        <div class="tl-item"><div class="tl-dot" style="background:var(--blue)"></div><span>2.1 Lead Scoring Dinâmico</span></div>
+        <div class="tl-item"><div class="tl-dot" style="background:var(--blue)"></div><span>2.2 Detecção de Intenção</span></div>
+      </div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-phase">Fase 2<br><small style="color:var(--muted)">Semanas 5–8</small></div>
+      <div class="tl-items">
+        <div class="tl-item"><div class="tl-dot" style="background:var(--purple)"></div><span>1.3 AI Suggested Replies</span></div>
+        <div class="tl-item"><div class="tl-dot" style="background:var(--orange)"></div><span>3.1 Nurturing Adaptativo por Fase</span></div>
+        <div class="tl-item"><div class="tl-dot" style="background:var(--orange)"></div><span>3.2 Follow-up Inteligente com IA</span></div>
+        <div class="tl-item"><div class="tl-dot" style="background:var(--teal)"></div><span>4.1 UTM Tracking nos Leads</span></div>
+      </div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-phase">Fase 3<br><small style="color:var(--muted)">Semanas 9–12</small></div>
+      <div class="tl-items">
+        <div class="tl-item"><div class="tl-dot" style="background:var(--teal)"></div><span>4.2 Dashboard ROI por Fonte</span></div>
+        <div class="tl-item"><div class="tl-dot" style="background:var(--blue)"></div><span>2.3 Red Flag Detector</span></div>
+        <div class="tl-item"><div class="tl-dot" style="background:var(--orange)"></div><span>3.3 Agendamento Proativo via IA</span></div>
+        <div class="tl-item"><div class="tl-dot" style="background:var(--teal)"></div><span>4.3 Relatório de Performance de Atendentes</span></div>
+      </div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-phase">Fase 4<br><small style="color:var(--muted)">Semanas 13–16</small></div>
+      <div class="tl-items">
+        <div class="tl-item"><div class="tl-dot" style="background:var(--pink)"></div><span>5.1 API REST Pública Documentada</span></div>
+        <div class="tl-item"><div class="tl-dot" style="background:var(--pink)"></div><span>5.2 Webhook Bidirecional Inteligente</span></div>
+        <div class="tl-item"><div class="tl-dot" style="background:var(--pink)"></div><span>5.3 Conector Facebook Lead Ads</span></div>
+        <div class="tl-item"><div class="tl-dot" style="background:var(--pink)"></div><span>5.4 Integração com Kommo via Webhook</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMPACT TABLE -->
+  <div style="background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:28px;">
+    <h2 style="font-size:1.2rem; font-weight:700; margin-bottom:20px;">Impacto Esperado por Epic</h2>
+    <table class="impact-table">
+      <thead>
+        <tr>
+          <th>Epic</th>
+          <th>Gap Fechado vs. Kommo</th>
+          <th>Impacto no Negócio</th>
+          <th>Complexidade</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Epic 1 — IA Contextual</td>
+          <td>AI Summaries + Field Fill + Replies</td>
+          <td>
+            <span style="font-size:.8rem; color:#4ade80;">Reduz 40% tempo por atendimento</span>
+            <div class="bar"><div class="bar-fill" style="width:85%; background:var(--purple);"></div></div>
+          </td>
+          <td><span style="color:var(--muted); font-size:.8rem;">Média</span></td>
+        </tr>
+        <tr>
+          <td>Epic 2 — Lead Score</td>
+          <td>Qualificação automática de leads</td>
+          <td>
+            <span style="font-size:.8rem; color:#4ade80;">+30% taxa de conversão fundo de funil</span>
+            <div class="bar"><div class="bar-fill" style="width:75%; background:var(--blue);"></div></div>
+          </td>
+          <td><span style="color:var(--muted); font-size:.8rem;">Média</span></td>
+        </tr>
+        <tr>
+          <td>Epic 3 — Nurturing</td>
+          <td>Follow-up inteligente (não manual)</td>
+          <td>
+            <span style="font-size:.8rem; color:#4ade80;">Elimina 80% do trabalho repetitivo</span>
+            <div class="bar"><div class="bar-fill" style="width:90%; background:var(--orange);"></div></div>
+          </td>
+          <td><span style="color:var(--muted); font-size:.8rem;">Alta</span></td>
+        </tr>
+        <tr>
+          <td>Epic 4 — Analytics ROI</td>
+          <td>UTM tracking + ROI por fonte</td>
+          <td>
+            <span style="font-size:.8rem; color:#4ade80;">Decisão de mídia baseada em dados reais</span>
+            <div class="bar"><div class="bar-fill" style="width:70%; background:var(--teal);"></div></div>
+          </td>
+          <td><span style="color:var(--muted); font-size:.8rem;">Média</span></td>
+        </tr>
+        <tr>
+          <td>Epic 5 — Integrações</td>
+          <td>API + Webhooks + FB Lead Ads</td>
+          <td>
+            <span style="font-size:.8rem; color:#4ade80;">Abre novo canal de vendas B2B (parceiros)</span>
+            <div class="bar"><div class="bar-fill" style="width:55%; background:var(--pink);"></div></div>
+          </td>
+          <td><span style="color:var(--muted); font-size:.8rem;">Alta</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <p>Gerado por <strong>AIOX Methodology</strong> · Roadmap v1.0 · WA Multi Sender</p>
+    <p style="margin-top:4px">Documento: <strong>02-roadmap-aiox-wa-multi-sender.html</strong></p>
+  </div>
+
+</div>
+</body>
+</html>
